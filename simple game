@@ -1,0 +1,186 @@
+import pygame
+import random
+
+pygame.init()
+
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 600
+
+gameoversize = 36
+
+font = pygame.font.Font(None, 36)
+score = 0
+gab = score > 3
+gub = score< 30
+
+clock = pygame.time.Clock()
+
+
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+frame_count = 0
+pvel = 4
+bvel = 1
+
+
+Crx = random.randint(0,SCREEN_WIDTH-20)
+Cry = random.randint(0, SCREEN_HEIGHT-20)
+Puvrx = random.randint(0,SCREEN_WIDTH-10)
+Puvry = random.randint(0, SCREEN_HEIGHT-10)
+puvvi = True
+
+player = pygame.Rect((300, 250, 50, 50))
+bot = pygame.Rect((100, 0, 35, 35))
+coin = pygame.Rect((Crx, Cry, 20, 20))
+puv = pygame.Rect(Puvrx, Puvry, 10, 10)
+
+st = pygame.time.get_ticks()
+gameover = False
+gameovert = font.render(str("YOU LOST"), True, (255, 255, 255))
+
+
+run = True
+
+while run:
+ for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+
+            run = False
+ if not gameover:
+    ct = pygame.time.get_ticks()
+
+    screen.fill((0, 0, 0))
+    pygame.draw.rect(screen,(255, 0, 0), player)
+    pygame.draw.rect(screen,(250, 250, 0), coin)
+    pygame.draw.rect(screen,(0, 0, 250), bot)
+    
+
+    if player.colliderect(coin):
+      CNrx = random.randint(0,SCREEN_WIDTH-coin.width)
+      CNry = random.randint(0, SCREEN_HEIGHT-coin.height)
+      coin.y = CNry
+      coin.x = CNrx
+      score += 1
+      gameoversc = font.render( "SCORE:" +str(score), True, (255, 255, 255))
+      
+    
+    
+
+    if puvvi:
+      
+      pygame.draw.rect(screen,(128, 0, 128), puv)
+
+    if player.colliderect(puv):
+      
+      PuvNrx = random.randint(0,SCREEN_WIDTH-puv.width)
+      puvNry = random.randint(0, SCREEN_HEIGHT-puv.height)
+      puv.x = PuvNrx
+      puv.y = puvNry
+      ttpuv = pygame.time.get_ticks()
+      rt = pygame.time.get_ticks()
+      pvel = 10
+
+      
+      puvvi = False
+
+    if not puvvi:
+       if not gub:
+        if ct - ttpuv > 5000:
+         pvel = 0
+        if ct - rt > 10000:
+         puvvi = True
+       if not gab:
+        if ct - ttpuv > 5000:
+         pvel = 10
+        if ct - rt > 10000:
+         puvvi = True
+       
+      
+        
+
+
+
+
+
+    texts = font.render(str(score), True, (255, 255, 255))
+    screen.blit(texts, (10,10))
+    
+    
+    el = ct - st // 1000
+
+    timer_text = font.render(str( el // 1000), True, (255,255,255))
+    screen.blit(timer_text, (10, 40))
+
+    clock.tick(60)
+
+    if el % 5 == 0:
+      bvel += 0.001
+    
+    if bot.x > player.x:
+      bot.move_ip(-bvel, 0) 
+    if bot.x < player.x:
+      bot.move_ip(bvel, 0) 
+    if bot.y < player.y:
+      bot.move_ip(0, bvel)
+    if bot.y > player.y:
+      bot.move_ip(0, -bvel) 
+     
+    if gab:
+      pvel = 5
+
+    if player.colliderect(bot):
+       gameover = True
+
+
+    if gameoversize > 150:
+     run = False
+     
+
+    key= pygame.key.get_pressed()
+    if key[pygame.K_a] == True:
+     player.move_ip(-pvel,0)
+    elif key[pygame.K_d] == True:
+     player.move_ip(pvel,0)
+    elif key[pygame.K_s] == True:
+     player.move_ip(0,pvel)
+    elif key[pygame.K_w] == True:
+     player.move_ip(0,-pvel)
+
+    if player.left < 0:
+      player.left = 0
+    if player.right > SCREEN_WIDTH:
+      player.right = SCREEN_WIDTH
+    if player.bottom > SCREEN_HEIGHT:
+      player.bottom = SCREEN_HEIGHT
+    if player.top < 0:
+      player.top = 0
+ else:
+    screen.fill((0,0,0)) 
+
+    frame_count += 1
+
+    if frame_count % 10 == 0:
+        gameoversize += 1
+    
+
+    if gameoversize > 150:
+        run = False
+    
+
+    gameoversc = font.render( "score:" +str(score), True, (255, 255, 255))
+    gameover_font = pygame.font.Font(None, gameoversize)
+    gameovert = gameover_font.render("YOU LOST", True, (255,255,255))
+    sc_rect = gameoversc.get_rect()
+    sc_rect.center = (SCREEN_WIDTH//2, SCREEN_HEIGHT//2 + 80)
+
+    rect = gameovert.get_rect()
+    rect.center = (SCREEN_WIDTH//2, SCREEN_HEIGHT//2)
+
+    screen.blit(gameovert, rect)
+    screen.blit(gameoversc, sc_rect)
+    
+    
+ 
+ pygame.display.update()
+    
+
+pygame.quit()
